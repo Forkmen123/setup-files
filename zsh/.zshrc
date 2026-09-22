@@ -31,6 +31,9 @@ source <(fzf --zsh)
 source "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$BREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
+bindkey -v
+export KEYTIMEOUT=1
+
 
 #===================================
 #             ALIASES
@@ -57,6 +60,9 @@ alias vs="code"
 alias vim="nvim"
 alias zu="zathura"
 alias si="sioyek"
+alias obs="obsidian"
+alias deskflow="/Applications/Deskflow.app/Contents/MacOS/Deskflow"
+alias etu="ssh etudiant@10.8.8.89"
 
 # -- LaTeX -- 
 alias tommypackage="vim /Users/tommy/Library/texmf/tex/latex/TommyPackage/TommyPackage.sty"

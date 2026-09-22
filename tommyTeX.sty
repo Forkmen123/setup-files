@@ -1,5 +1,6 @@
 \ProvidesPackage{tommyTeX}
 \author{Tommy Roy}
+\PassOptionsToPackage{dvipsnames}{xcolor}
 
 % Déclaration des options de langue
 \newif\if@french
@@ -21,8 +22,8 @@
 \RequirePackage{geometry}
 \geometry{margin=1.2in}
 \RequirePackage{graphicx, float, xcolor, tcolorbox}
-\RequirePackage[dvipsnames]{xcolor}
 \RequirePackage[shortlabels]{enumitem} 
+\RequirePackage{tikz}
 \RequirePackage{hyperref}
 \RequirePackage{biblatex}
 \addbibresource{bibiographie.bib}
@@ -150,7 +151,7 @@
     \declaretheorem[style=thmredbox, numbered=no, name=Corollaire]{corollary}
     \declaretheorem[style=thmproofbox, name=Preuve]{replacementproof}
 
-    \declaretheorem[style=thmproofbox, name=Preuve]{proof}
+    % \declaretheorem[style=thmproofbox, name=Preuve]{proof}
 
     \declaretheorem[style=thmblueline, numbered=no, name=Remarque]{remark}
     \declaretheorem[style=thmblueline, numbered=no, name=Note]{note}
