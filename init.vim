@@ -45,6 +45,8 @@ let g:vimtex_compiler_latexmk = {
     \ ],
     \}
 
+let $TEXINPUTS = expand('/Users/tommy/dotfiles') . '//:' . $TEXINPUTS
+
 let g:vimtex_compiler_latexmk_engine='pdflatex'
 let g:vimtex_view_use_temp_files=0
 let g:vimtex_view_sioyek_options='--reuse-window --inverse-search "nvim --headless -c \"VimtexInverseSearch %2 ''%1''\""'

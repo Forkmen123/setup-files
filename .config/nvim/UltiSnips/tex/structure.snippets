@@ -1,0 +1,72 @@
+snippet DOC "ajout du début du document" Ab
+\documentclass[12pt]{article}
+\usepackage[${1:french},${2:nocolor},${3:palatino},${4:nobar}]{tommyTeX}
+\usepackage{tommyMacro}
+\geometry{margin=1.2in}
+\title{${5}
+
+\begin{document}
+	\maketitle
+	\tableofcontents
+
+	${0}
+
+\end{document}
+endsnippet 
+
+
+snippet DDOC "document avec page titre" Ab
+\documentclass[11pt]{article}
+\usepackage[${1:french},${2:nocolor},${3:palatino},${4:nobar}]{tommyTeX}
+\usepackage{tommyMacro}
+\title{${5}}
+\cours{${6}:PHY-0000}
+\prof{${7}:Prénom Nom}
+\dateremise{${8:26 décembre 2026}}
+\author{Tommy Roy}
+%\author{Coéquipier imaginaire}
+
+\begin{document}
+	\maketitlepage
+	\tableofcontents
+
+	${0}
+
+\end{document}
+endsnippet
+
+snippet REF "ref" A
+\ref{${1}}
+endsnippet
+
+snippet CITE "cite" A
+\cite{${1}}
+endsnippet
+
+snippet TODAY "Date"
+`date +%F`
+endsnippet
+
+snippet PAR "paragraphe" bA
+\paragraph{${1}} 
+endsnippet
+
+snippet SEC "section" bA
+\section{${1}} 
+endsnippet
+
+snippet SSEC "section" bA
+\subsection{${1}} 
+endsnippet
+
+snippet THM "theorem" bA
+\begin{theorem}
+	${1}
+\end{theorem}
+endsnippet
+
+snippet PRO "proof" bA
+\begin{proof}
+	${1}
+\end{proof}
+endsnippet

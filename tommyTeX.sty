@@ -1,339 +1,261 @@
-\ProvidesPackage{tommyTeX}
-\author{Tommy Roy}
-\PassOptionsToPackage{dvipsnames}{xcolor}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tommyTeX}[2026/12/26 Preambule de Tommy Roy (FR/EN)]
 
-% Déclaration des options de langue
+% ---------------- Langue : [french] (defaut) ou [english] --------
 \newif\if@french
-    \DeclareOption{french}{\@frenchtrue}
-    \DeclareOption{english}{\@frenchfalse}
-    \ExecuteOptions{english}  % Langue par défaut
-    \ProcessOptions\relax
+\@frenchtrue
+\DeclareOption{french}{\@frenchtrue}
+\DeclareOption{english}{\@frenchfalse}
+\newif\if@nocolor
+\DeclareOption{nocolor}{\@nocolortrue}
+\newif\if@nobar
+\DeclareOption{nobar}{\@nobartrue}
+\def\tommy@font{cm}
+\DeclareOption{lmodern}{\def\tommy@font{lmodern}}
+\DeclareOption{times}{\def\tommy@font{times}}
+\DeclareOption{palatino}{\def\tommy@font{palatino}}
+\ProcessOptions\relax
+\if@nocolor\PassOptionsToPackage{gray}{xcolor}\fi
 
-\if@french
-    \RequirePackage[french]{babel}
-\else
-    \RequirePackage[english]{babel}
-\fi
-
-% Base & Mise en page
+\PassOptionsToPackage{dvipsnames,usenames}{xcolor}
 \RequirePackage[utf8]{inputenc}
 \RequirePackage[T1]{fontenc}
-\RequirePackage{geometry}
-\geometry{margin=1.2in}
-\RequirePackage{graphicx, float, xcolor, tcolorbox}
-\RequirePackage[shortlabels]{enumitem} 
-%\RequirePackage{tikz}
-\RequirePackage{hyperref}
-\RequirePackage{biblatex}
-\addbibresource{bibiographie.bib}
+\RequirePackage{textcomp}
+\if@french
+  \RequirePackage[french]{babel}
+\else
+  \RequirePackage[english]{babel}
+\fi
+% \tommy@str{\macro}{francais}{anglais}
+\newcommand\tommy@str[3]{\if@french\def#1{#2}\else\def#1{#3}\fi}
 
-\RequirePackage{amsmath, amssymb, amsthm, mathtools, nicefrac, dsfont, nccmath}
-\RequirePackage{physics}    % Indispensable pour \dv, \pdv, \bra, \ket
-\RequirePackage{mathrsfs}   % \mathscr
-\RequirePackage{tensor}     % Pour les indices de tenseurs
+% ---------------- Mise en page ----------------
+\RequirePackage[margin=1.2in,headheight=15pt]{geometry}
+\RequirePackage{graphicx,float,xcolor,booktabs,emptypage,subcaption,multicol,url}
+\RequirePackage[shortlabels]{enumitem}
+\RequirePackage[breakable]{tcolorbox}
+\RequirePackage{etoolbox}
+
+% ---------------- Mathematiques ----------------
+\RequirePackage{amsmath,amsthm,mathtools}
+\def\tommy@tmp{times}\ifx\tommy@font\tommy@tmp
+  \RequirePackage{newtxtext,newtxmath}
+\else\def\tommy@tmp{palatino}\ifx\tommy@font\tommy@tmp
+  \RequirePackage{newpxtext,newpxmath}
+\else
+  \RequirePackage{amsfonts,amssymb}
+  \def\tommy@tmp{lmodern}\ifx\tommy@font\tommy@tmp\RequirePackage{lmodern}\fi
+\fi\fi
+\RequirePackage{mathrsfs,dsfont,nicefrac,nccmath,bm,tensor,stmaryrd,systeme}
 \RequirePackage[makeroom]{cancel}
+\RequirePackage{physics}
+\RequirePackage{siunitx}
+\if@french \sisetup{locale=FR}\else \sisetup{locale=US}\fi
 
-\let\svlim\lim\def\lim{\svlim\limits}
+\newcommand\N{\ensuremath{\mathbb{N}}}
+\newcommand\Z{\ensuremath{\mathbb{Z}}}
+\newcommand\Q{\ensuremath{\mathbb{Q}}}
+\newcommand\R{\ensuremath{\mathbb{R}}}
+\newcommand\C{\ensuremath{\mathbb{C}}}
+\AtBeginDocument{\renewcommand\O{\ensuremath{\emptyset}}}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand\mat[1]{\mathbf{#1}}
+\newcommand\contra{\scalebox{1.1}{$\lightning$}}
+\let\svlim\lim
+\def\lim{\svlim\limits}
+\let\implies\Rightarrow
+\let\impliedby\Leftarrow
+\let\iff\Leftrightarrow
+\let\epsilon\varepsilon
 
-\RequirePackage{import}
-\RequirePackage{xifthen, pdfpages}
-\graphicspath{ {./figures/} }
-
+% ---------------- Figures Inkscape ----------------
+\RequirePackage{import,transparent}
+\graphicspath{{./figures/}}
 \newcommand{\incfig}[2][1]{%
-    \def\svgwidth{#1\columnwidth}
-    \import{./figures/}{#2.pdf_tex}
+  \def\svgwidth{#1\columnwidth}%
+  \import{./figures/}{#2.pdf_tex}%
 }
+\pdfminorversion=7
 \pdfsuppresswarningpagegroup=1
 
-\newcommand\hr{
-    \noindent\rule[0.5ex]{\linewidth}{0.5pt}
-}
-
-% ================================================================
-%  COULEURS
-% ================================================================
+% ---------------- Utilitaires ----------------
+\newcommand\hr{\noindent\rule[0.5ex]{\linewidth}{0.5pt}}
 \definecolor{correct}{HTML}{009900}
-\newcommand\correct[2]{\ensuremath{\:}{\color{red}{#1}}\ensuremath{\to }{\color{correct}{#2}}\ensuremath{\:}}
+\newcommand\correct[2]{\ensuremath{\:}{\color{red}{#1}}\ensuremath{\to}{\color{correct}{#2}}\ensuremath{\:}}
 \newcommand\green[1]{{\color{correct}{#1}}}
+\newcommand\hide[1]{}
 
-\makeatother
+% ---------------- Theoremes ----------------
 \RequirePackage{thmtools}
-\RequirePackage[framemethod=TikZ]{mdframed}
+\RequirePackage[framemethod=default]{mdframed}
 \mdfsetup{skipabove=1em,skipbelow=0em}
+% nobar : pas de trait a gauche (ni de retrait si aussi nocolor)
+\def\tommy@leftline{true}
+\if@nobar
+  \def\tommy@leftline{false}
+  \if@nocolor\mdfsetup{innerleftmargin=0pt,innerrightmargin=0pt}\fi
+\fi
 
+% \tommy@style{nom}{couleur}{opacite du fond}{options}
+\newcommand\tommy@style[4]{%
+  \declaretheoremstyle[
+    headfont=\bfseries\sffamily\color{\if@nocolor black\else #2!70!black\fi}, bodyfont=\normalfont,
+    mdframed={linewidth=2pt, leftline=\tommy@leftline, rightline=false, topline=false, bottomline=false,
+      linecolor=\if@nocolor black\else #2\fi,
+      backgroundcolor=\if@nocolor white\else #2!#3\fi}, #4
+  ]{#1}}
+\tommy@style{thmgreenbox}{ForestGreen}{5}{}
+\tommy@style{thmbluebox}{NavyBlue}{5}{}
+\tommy@style{thmblueline}{NavyBlue}{0}{}
+\tommy@style{thmredbox}{RawSienna}{5}{}
+\tommy@style{thmproofbox}{RawSienna}{1}{numbered=no, qed=\qedsymbol}
+\tommy@style{thmexplanationbox}{NavyBlue}{1}{numbered=no}
+
+\tommy@str\tommy@definition{Définition}{Definition}
+\tommy@str\tommy@example{Exemple}{Example}
+\tommy@str\tommy@prop{Proposition}{Proposition}
+\tommy@str\tommy@theorem{Théorème}{Theorem}
+\tommy@str\tommy@lemma{Lemme}{Lemma}
+\tommy@str\tommy@corollary{Corollaire}{Corollary}
+\tommy@str\tommy@proof{Preuve}{Proof}
+\tommy@str\tommy@explanation{Explication}{Explanation}
+\tommy@str\tommy@remark{Remarque}{Remark}
+\tommy@str\tommy@note{Note}{Note}
+\tommy@str\tommy@notation{Notation}{Notation}
+\tommy@str\tommy@seen{Déjà vu}{As previously seen}
+\tommy@str\tommy@problem{Problème}{Problem}
+\tommy@str\tommy@observe{Observation}{Observation}
+\tommy@str\tommy@property{Propriété}{Property}
+\tommy@str\tommy@intuition{Intuition}{Intuition}
+
+\declaretheorem[style=thmgreenbox, name=\tommy@definition]{definition}
+\declaretheorem[style=thmbluebox, numbered=no, name=\tommy@example]{eg}
+\declaretheorem[style=thmredbox, name=\tommy@prop]{prop}
+\declaretheorem[style=thmredbox, name=\tommy@theorem]{theorem}
+\declaretheorem[style=thmredbox, name=\tommy@lemma]{lemma}
+\declaretheorem[style=thmredbox, numbered=no, name=\tommy@corollary]{corollary}
+\declaretheorem[style=thmblueline, numbered=no, name=\tommy@remark]{remark}
+\declaretheorem[style=thmblueline, numbered=no, name=\tommy@note]{note}
+
+\declaretheorem[style=thmproofbox, name=\tommy@proof]{replacementproof}
+\renewenvironment{proof}[1][]{\vspace{-10pt}%
+  \ifblank{#1}{\replacementproof}{\replacementproof[#1]}}{\endreplacementproof}
+\declaretheorem[style=thmexplanationbox, name=\tommy@explanation]{tmpexplanation}
+\newenvironment{explanation}{\vspace{-10pt}\tmpexplanation}{\endtmpexplanation}
 
 \theoremstyle{definition}
+\newtheorem*{notation}{\tommy@notation}
+\newtheorem*{previouslyseen}{\tommy@seen}
+\newtheorem*{problem}{\tommy@problem}
+\newtheorem*{observe}{\tommy@observe}
+\newtheorem*{property}{\tommy@property}
+\newtheorem*{intuition}{\tommy@intuition}
 
-\declaretheoremstyle[
-    headfont=\bfseries\sffamily\color{ForestGreen!70!black}, bodyfont=\normalfont,
-    mdframed={
-        linewidth=2pt,
-        rightline=false, topline=false, bottomline=false,
-        linecolor=ForestGreen, backgroundcolor=ForestGreen!5,
-    }
-]{thmgreenbox}
-
-\declaretheoremstyle[
-    headfont=\bfseries\sffamily\color{NavyBlue!70!black}, bodyfont=\normalfont,
-    mdframed={
-        linewidth=2pt,
-        rightline=false, topline=false, bottomline=false,
-        linecolor=NavyBlue, backgroundcolor=NavyBlue!5,
-    }
-]{thmbluebox}
-
-\declaretheoremstyle[
-    headfont=\bfseries\sffamily\color{NavyBlue!70!black}, bodyfont=\normalfont,
-    mdframed={
-        linewidth=2pt,
-        rightline=false, topline=false, bottomline=false,
-        linecolor=NavyBlue
-    }
-]{thmblueline}
-
-\declaretheoremstyle[
-    headfont=\bfseries\sffamily\color{RawSienna!70!black}, bodyfont=\normalfont,
-    mdframed={
-        linewidth=2pt,
-        rightline=false, topline=false, bottomline=false,
-        linecolor=RawSienna, backgroundcolor=RawSienna!5,
-    }
-]{thmredbox}
-
-\declaretheoremstyle[
-    headfont=\bfseries\sffamily\color{RawSienna!70!black}, bodyfont=\normalfont,
-    numbered=no,
-    mdframed={
-        linewidth=2pt,
-        rightline=false, topline=false, bottomline=false,
-        linecolor=RawSienna, backgroundcolor=RawSienna!1,
-    },
-    qed=\qedsymbol
-]{thmproofbox}
-
-\declaretheoremstyle[
-    headfont=\bfseries\sffamily\color{NavyBlue!70!black}, bodyfont=\normalfont,
-    numbered=no,
-    mdframed={
-        linewidth=2pt,
-        rightline=false, topline=false, bottomline=false,
-        linecolor=NavyBlue, backgroundcolor=NavyBlue!1,
-    },
-]{thmexplanationbox}
- 
-\if@french
-    \declaretheorem[style=thmgreenbox, name=Definition]{definition}
-    \declaretheorem[style=thmbluebox, numbered=no, name=Example]{eg}
-    \declaretheorem[style=thmredbox, name=Proposition]{prop}
-    \declaretheorem[style=thmredbox, name=Theorem]{theorem}
-    \declaretheorem[style=thmredbox, name=Lemma]{lemma}
-    \declaretheorem[style=thmredbox, numbered=no, name=Corollary]{corollary}
-    \declaretheorem[style=thmproofbox, name=Proof]{replacementproof}
-    \declaretheorem[style=thmblueline, numbered=no, name=Remark]{remark}
-    \declaretheorem[style=thmblueline, numbered=no, name=Note]{note}
-
-    \newtheorem*{uovt}{UOVT}
-    \newtheorem*{notation}{Notation}
-    \newtheorem*{previouslyseen}{As previously seen}
-    \newtheorem*{problem}{Problem}
-    \newtheorem*{observe}{Observe}
-    \newtheorem*{property}{Property}
-    \newtheorem*{intuition}{Intuition}
-\else
-    \declaretheorem[style=thmgreenbox, name=Définition]{definition}
-    \declaretheorem[style=thmbluebox, numbered=no, name=Exemple]{eg}
-    \declaretheorem[style=thmredbox, name=Proposition]{prop}
-    \declaretheorem[style=thmredbox, name=Théorème]{theorem}
-    \declaretheorem[style=thmredbox, name=Lemme]{lemma}
-    \declaretheorem[style=thmredbox, numbered=no, name=Corollaire]{corollary}
-    \declaretheorem[style=thmproofbox, name=Preuve]{replacementproof}
-
-    % \declaretheorem[style=thmproofbox, name=Preuve]{proof}
-
-    \declaretheorem[style=thmblueline, numbered=no, name=Remarque]{remark}
-    \declaretheorem[style=thmblueline, numbered=no, name=Note]{note}
-
-    \newtheorem*{uovt}{UOVT}
-    \newtheorem*{notation}{Notation}
-    \newtheorem*{previouslyseen}{Comme vu précédemment}
-    \newtheorem*{problem}{Problème}
-    \newtheorem*{observe}{Observation}
-    \newtheorem*{property}{Propriété}
-    \newtheorem*{intuition}{Intuition}
-\fi
-%
-% \declaretheorem[style=thmgreenbox, name=Definition]{definition}
-% \declaretheorem[style=thmbluebox, numbered=no, name=Example]{eg}
-% \declaretheorem[style=thmredbox, name=Proposition]{prop}
-% \declaretheorem[style=thmredbox, name=Theorem]{theorem}
-% \declaretheorem[style=thmredbox, name=Lemma]{lemma}
-% \declaretheorem[style=thmredbox, numbered=no, name=Corollary]{corollary}
-%
-% \declaretheorem[style=thmproofbox, name=Proof]{replacementproof}
-% \renewenvironment{proof}[1][\proofname]{\vspace{-10pt}\begin{replacementproof}}{\end{replacementproof}}
-
-
-% \declaretheorem[style=thmexplanationbox, name=Proof]{tmpexplanation}
-% \newenvironment{explanation}[1][]{\vspace{-10pt}\begin{tmpexplanation}}{\end{tmpexplanation}}
-
-% \declaretheorem[style=thmblueline, numbered=no, name=Remark]{remark}
-% \declaretheorem[style=thmblueline, numbered=no, name=Note]{note}
-
-
-\usepackage{etoolbox}
-\AtEndEnvironment{vb}{\null\hfill$\diamond$}%
-\AtEndEnvironment{intermezzo}{\null\hfill$\diamond$}%
-% \AtEndEnvironment{opmerking}{\null\hfill$\diamond$}%
-
-\makeatletter
-
-
-\newcommand{\exercise}[1]{%
-    \def\@exercise{#1}%
-    \subsection*{Exercise #1}
-}
-
-\newcommand{\subexercise}[1]{%
-    \subsubsection*{Exercise \@exercise.#1}
-}
-
-
-\def\testdateparts#1{\dateparts#1\relax}
-\def\dateparts#1 #2 #3 #4 #5\relax{
-    \marginpar{\small\textsf{\mbox{#1 #2 #3 #5}}}
-}
-
-\def\@lesson{}%
-\newcommand{\lesson}[3]{
-    \ifthenelse{\isempty{#3}}{%
-        \def\@lesson{Lecture #1}%
-    }{%
-        \def\@lesson{Lecture #1: #3}%
-    }%
-    \subsection*{\@lesson}
-    \testdateparts{#2}
-}
-
-\usepackage{fancyhdr}
-\pagestyle{fancy}
-
-\fancyhead[LE,RO]{Tommy Roy}
-\fancyhead[RO,LE]{\leftmark}
-\fancyhead[RE,LO]{}
-\fancyfoot[LE,RO]{\thepage}
-\fancyfoot[C]{\@lesson}
-
-\makeatother
-
-\newenvironment{remarque}{\begin{tcolorbox}[
-    arc=0mm,
-    colback=white,
-    colframe=green!60!black,
-    title=Remarque,
-    fonttitle=\sffamily\bfseries,
-    breakable
-]}{\end{tcolorbox}}
-
-% Boîte de Note générique
-\newenvironment{note}[1]{\begin{tcolorbox}[
-    arc=0mm,
-    colback=white,
-    colframe=gray!60!black,
-    title=#1,
-    fonttitle=\sffamily\bfseries,
-    breakable
-]}{\end{tcolorbox}}
-
+% ---------------- Boites ----------------
+\tommy@str\tommy@exercise{Exercice}{Exercise}
+\tommy@str\tommy@statement{Énoncé}{Statement}
+\tommy@str\tommy@solution{Solution}{Solution}
+\newenvironment{remarque}{\begin{tcolorbox}[arc=0mm,colback=white,
+  colframe=green!60!black,title=\tommy@remark,fonttitle=\sffamily\bfseries,breakable]}
+  {\end{tcolorbox}}
+% (l'ancien environnement note[titre] s'appelle maintenant noteb)
+\newenvironment{noteb}[1]{\begin{tcolorbox}[arc=0mm,colback=white,
+  colframe=gray!60!black,title=#1,fonttitle=\sffamily\bfseries,breakable]}
+  {\end{tcolorbox}}
 \newenvironment{exo}[1]{%
-    \subsection*{Exercice #1}
-    \textbf{Énoncé :}
-    \begin{tcolorbox}[
-        arc=0mm,
-        colback=violet!5,
-        colframe=violet!60!black,
-        breakable,
-        title={}
-    ]
-}{%
-    \end{tcolorbox}
-    \textbf{Solution :}
-}
-% ---------------------------- Page titre ----------------
+  \subsection*{\tommy@exercise\ #1}%
+  \textbf{\tommy@statement{} :}%
+  \begin{tcolorbox}[arc=0mm,colback=\if@nocolor white\else violet!5\fi,colframe=\if@nocolor black\else violet!60!black\fi,breakable]}
+  {\end{tcolorbox}\textbf{\tommy@solution{} :}}
+\newcommand{\exercise}[1]{\def\@exercise{#1}\subsection*{\tommy@exercise\ #1}}
+\newcommand{\subexercise}[1]{\subsubsection*{\tommy@exercise\ \@exercise.#1}}
 
-\RequirePackage{etoolbox}
- 
-% --- Gestion dynamique des auteurs ---
+% ---------------- Cours et en-tetes ----------------
+\tommy@str\tommy@lecture{Cours}{Lecture}
+\def\@lesson{}
+% \lesson{numero}{date}{titre}
+\newcommand{\lesson}[3]{%
+  \ifblank{#3}{\def\@lesson{\tommy@lecture\ #1}}{\def\@lesson{\tommy@lecture\ #1 : #3}}%
+  \subsection*{\@lesson}%
+  \marginpar{\small\sffamily #2}}
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Tommy Roy}
+\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\@lesson}
+\fancyfoot[R]{\thepage}
+
+% ---------------- Page titre ----------------
+\newcommand\@prof{}
+\newcommand\@cours{}
+\newcommand\@dateremise{\today}
+\newcommand\prof[1]{\renewcommand\@prof{#1}}
+\newcommand\cours[1]{\renewcommand\@cours{#1}}
+\newcommand\dateremise[1]{\renewcommand\@dateremise{#1}}
+
 \newcounter{authorcount}
 \newcounter{authoridx}
 \newcommand{\authorslist}{}
-\renewcommand{\author}[1]{%
-    \listadd{\authorslist}{#1}%
-    \stepcounter{authorcount}%
-}
- 
+\renewcommand{\author}[1]{\listadd{\authorslist}{#1}\stepcounter{authorcount}}
+\tommy@str\tommy@and{et}{and}
 \newcommand{\printauthors}{%
-    \ifnum\value{authorcount}=1
-        % Un seul auteur
-        \dolistloop{\authorslist}%
-    \else
-        % Plusieurs auteurs
-        \setcounter{authoridx}{0}%
-        \renewcommand*{\do}[1]{%
-            \stepcounter{authoridx}%
-            \ifnum\value{authoridx}>1
-                \ifnum\value{authoridx}=\value{authorcount}
-                    \space et~##1%
-                \else
-                    ,~##1%
-                \fi
-            \else
-                ##1%
-            \fi
-        }%
-        \dolistloop{\authorslist}%
+  \setcounter{authoridx}{0}%
+  \renewcommand*{\do}[1]{%
+    \stepcounter{authoridx}%
+    \ifnum\value{authoridx}>1
+      \ifnum\value{authoridx}=\value{authorcount}\space\tommy@and~\else, \fi
     \fi
-}
- 
-% --- Template de Page Titre ---
-\newcommand{\maketitlepage}{
-    \begin{titlepage}
-        \centering
-        \includegraphics[width=4cm]{Logo_Ulaval.jpg}\\
-        {\large Département de physique, de génie physique et d'optique\\[4cm]}
-        
-        {\LARGE\bfseries \@title \\[3cm]}
-        
-        {\large Travail remis à\\[0.3cm]
-        \@prof \\[2cm]}
-        
-        {\large Par\\[0.3cm]
-        \printauthors \\[3cm]}
-        
-        {\large Cours : \@cours \\[0.2cm]
-        Date de remise : \@dateremise}
-        
-        \vfill
-    \end{titlepage}
-}
+    ##1}%
+  \dolistloop{\authorslist}}
 
-\newcommand{\hc}{6,626\times10^{-34}}       
-\newcommand{\hbc}{1,055\times10^{-34}}      
-\newcommand{\cc}{2,998\times10^8}           
-\newcommand{\prmtvtc}{8,854\times10^{-12}}  
-\newcommand{\veps}{8,854 \times 10^{-12} \text{ F/m}}                   
+\tommy@str\tommy@dept{Département de physique, de génie physique et d'optique}{Department of Physics, Engineering Physics and Optics}
+\tommy@str\tommy@to{Travail remis à}{Submitted to}
+\tommy@str\tommy@by{Par}{By}
+\tommy@str\tommy@class{Cours}{Course}
+\tommy@str\tommy@due{Date de remise}{Submission date}
+\newcommand{\maketitlepage}{%
+  \begin{titlepage}
+    \centering
+    \IfFileExists{Logo_Ulaval.jpg}{\includegraphics[width=4cm]{Logo_Ulaval.jpg}\par}{}
+    {\large\tommy@dept\par}\vspace{4cm}
+    {\LARGE\bfseries\@title\par}\vspace{3cm}
+    {\large\tommy@to\\[0.3cm]\@prof\par}\vspace{2cm}
+    {\large\tommy@by\\[0.3cm]\printauthors\par}\vspace{3cm}
+    {\large\tommy@class{} : \@cours\\[0.2cm]\tommy@due{} : \@dateremise\par}
+    \vfill
+  \end{titlepage}}
 
-\newcommand{\chris}[2]{{\Gamma^{#1}}_{#2}}
-\newcommand{\geodesics}[2]{\dv[2]{x^\lambda}{\tau}+\dv{x^{#1}}{\tau}\dv{x^{#2}}{\tau}\chris{\lambda}{#1 #2}}
-\newcommand{\riemann}[2]{{R^{#1}}_{#2}}
+% ---------------- References (hyperref vers la fin) ----------------
+\RequirePackage{csquotes}
+\RequirePackage{biblatex}
+\IfFileExists{bibliographie.bib}{\addbibresource{bibliographie.bib}}{}
+\RequirePackage{hyperref}
+% ---------------- Titres de sections en petites capitales ----
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.5ex plus -1ex minus -.2ex}{2.3ex plus .2ex}%
+  {\normalfont\large\scshape\centering}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-3.25ex plus -1ex minus -.2ex}{1.5ex plus .2ex}%
+  {\normalfont\normalsize\scshape}}
 
-\newcommand{\I}{\mathbbm{1}}
-\newcommand{\kket}[1]{\left\|#1\right\rangle}
-\newcommand{\bbra}[1]{\left\langle#1\right\|}
-\newcommand{\brakket}[2]{\langle#1\|#2\rangle}
-\newcommand{\hw}{\hbar\omega}
+% ---------------- Titre sans page distincte ----------------
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\large\bfseries\MakeUppercase{\@title}\par}
+    \vspace{1.5em}
+    {\normalsize\scshape\printauthors\par}
+  \end{center}
+  \vspace{1em}
+  \thispagestyle{plain}}
 
-\newcommand{\N}{\mathbb{N}} \newcommand{\Z}{\mathbb{Z}} \newcommand{\R}{\mathbb{R}} \newcommand{\C}{\mathbb{C}}
-\DeclareMathOperator{\Var}{Var}
-\DeclareMathOperator{\Cov}{Cov}
+% ---------------- Sans couleur ----------------
+\if@nocolor
+  \hypersetup{hidelinks}
+  \AtBeginDocument{\tcbset{colback=white,colframe=black,coltitle=white}}
+  \renewenvironment{remarque}{\begin{tcolorbox}[arc=0mm,colback=white,
+    colframe=black,title=\tommy@remark,fonttitle=\sffamily\bfseries,breakable]}
+    {\end{tcolorbox}}
+\fi
+\endinput
 
-\newenvironment{aligneq}{\begin{equation}\begin{aligned}}{\end{aligned}\end{equation}\ignorespacesafterend}
