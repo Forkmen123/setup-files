@@ -8,23 +8,26 @@ set signcolumn=yes
 set laststatus=0
 set cmdheight=0
 set noshowmode
-set conceallevel=2
 set tabstop=4
 set shiftwidth=4
 set expandtab
 set clipboard=unnamedplus
 
+" Conceal (affichage des symboles LaTeX)
+set conceallevel=2
+set concealcursor=
+
 " ========== Configuration VimTeX ==========
 let g:tex_flavor='latex'
 let g:vimtex_view_method='sioyek'
-let g:vimtex_quickfix_mode=0
 let g:vimtex_quickfix_open_on_warning=0
+let g:vimtex_quickfix_mode=0
 let g:vimtex_compiler_method='latexmk'
 let g:vimtex_complete_enabled=0
 let g:vimtex_view_automatic=0
 let g:vimtex_echo_ignore_wait=1
 let g:vimtex_compiler_silent=1
-let g:tex_conceal="abdmg"
+let g:vimtex_version_check=0
 
 let g:vimtex_compiler_latexmk = {
     \ 'build_dir' : 'build',
@@ -42,16 +45,12 @@ let g:vimtex_compiler_latexmk = {
     \ ],
     \}
 
-
-
 let g:vimtex_compiler_latexmk_engine='pdflatex'
 let g:vimtex_view_use_temp_files=0
 let g:vimtex_view_sioyek_options='--reuse-window --inverse-search "nvim --headless -c \"VimtexInverseSearch %2 ''%1''\""'
 
-" Auto-compilation à la sauvegarde
- autocmd BufRead,BufNewFile *.tex silent! call timer_start(100, {-> execute('VimtexCompile')})
-
-
+" Auto-compilation à l'ouverture d'un .tex
+autocmd BufRead,BufNewFile *.tex silent! call timer_start(100, {-> execute('VimtexCompile')})
 
 " ========== Highlights ==========
 highlight texStatement guifg=#89b4fa gui=italic
@@ -106,10 +105,11 @@ nnoremap <A-S-k> :t.-1<CR>
 vnoremap <A-S-j> :t'><CR>gv
 vnoremap <A-S-k> :t'<-1<CR>gv
 
+" Basculer le conceal (Ctrl+E, remplace le scroll d'une ligne vers le bas)
+nnoremap <C-e> :let &conceallevel = &conceallevel == 0 ? 2 : 0<CR>
+
 " VimTeX
 nmap <localleader>c <Plug>(vimtex-compile)
-nmap <A-J> <plug>(vimtex-view)
-imap <A-J> <esc><plug>(vimtex-view)a
 
 " VimTeX - ouvrir PDF sans voler le focus
 nmap <A-J> :call OpenPDFNoFocus()<CR>
@@ -120,7 +120,7 @@ function! OpenPDFNoFocus()
     call vimtex#view#view()
     " Refocus Alacritty immédiatement
     call timer_start(150, {-> system('open -a Alacritty')})
-endfunction 
+endfunction
 
 " Comment
 nmap <A-/> gcc
@@ -142,9 +142,7 @@ Plug 'machakann/vim-sandwich'
 Plug 'psliwka/vim-smoothie'
 Plug 'xiyaowong/transparent.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
-Plug 'KeitaNakamura/tex-conceal.vim'
 Plug 'hrsh7th/nvim-cmp'
-Plug 'hrsh7th/cmp-nvim-lsp'
 Plug 'hrsh7th/cmp-buffer'
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
@@ -171,24 +169,17 @@ colorscheme tokyonight
 
 " ========== Lua Configuration ==========
 lua << EOF
--- TreeSitter
+-- TreeSitter (désactivé pour latex afin que le conceal de vimtex fonctionne)
 local status, ts = pcall(require, "nvim-treesitter.configs")
 if status then
     ts.setup {
-        highlight = { 
+        highlight = {
             enable = true,
+            disable = { 'latex' },
             additional_vim_regex_highlighting = false,
         },
     }
 end
-
--- Highlights LaTeX
-local hl = vim.api.nvim_set_hl
-hl(0, "@function.macro.latex", { fg = "#FABD2F", bold = true })
-hl(0, "@punctuation.special.latex", { fg = "#FE8019" })
-hl(0, "@variable.parameter.latex", { fg = "#83A598" })
-hl(0, "@math.symbol.latex", { fg = "#FB4934" })
-hl(0, "@label.latex", { fg = "#B8BB26" })
 
 -- LSP texlab
 vim.lsp.config.texlab = {
@@ -211,9 +202,10 @@ vim.lsp.config.texlab = {
           "build/%p"
         },
       },
+      -- chktex désactivé : plus de messages jaunes
       chktex = {
         onEdit = false,
-        onOpenAndSave = true,
+        onOpenAndSave = false,
       },
     }
   },
@@ -250,7 +242,7 @@ cmp.setup({
   }),
 })
 
-vim.diagnostic.config({ virtual_text = true, signs = true })
+vim.diagnostic.config({ virtual_text = false })
 EOF
 
 " ========== Theme colors ==========
@@ -266,12 +258,9 @@ augroup END
 
 " ============ inkscape figures =============== gilles castel
 
-
-
 " Créer une figure (Mode Insertion)
 " Prend le texte sur la ligne courante comme nom de fichier
 inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
 
 " Éditer une figure (Mode Normal)
-" Ouvre le fuzzy finder (rofi/dmenu/fzf selon votre installation) pour choisir la figure
 nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>

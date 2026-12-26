@@ -4,37 +4,34 @@
 
 % Déclaration des options de langue
 \newif\if@french
-\DeclareOption{french}{\@frenchtrue}
-\DeclareOption{english}{\@frenchfalse}
-\ExecuteOptions{english}  % Langue par défaut
-\ProcessOptions\relax
+    \DeclareOption{french}{\@frenchtrue}
+    \DeclareOption{english}{\@frenchfalse}
+    \ExecuteOptions{english}  % Langue par défaut
+    \ProcessOptions\relax
 
-% Babel avec langue conditionnelle
 \if@french
     \RequirePackage[french]{babel}
 \else
     \RequirePackage[english]{babel}
 \fi
 
-% ---------------------------- Base & Mise en page ----------------------------
+% Base & Mise en page
 \RequirePackage[utf8]{inputenc}
 \RequirePackage[T1]{fontenc}
 \RequirePackage{geometry}
 \geometry{margin=1.2in}
 \RequirePackage{graphicx, float, xcolor, tcolorbox}
 \RequirePackage[shortlabels]{enumitem} 
-\RequirePackage{tikz}
+%\RequirePackage{tikz}
 \RequirePackage{hyperref}
 \RequirePackage{biblatex}
 \addbibresource{bibiographie.bib}
 
 \RequirePackage{amsmath, amssymb, amsthm, mathtools, nicefrac, dsfont, nccmath}
 \RequirePackage{physics}    % Indispensable pour \dv, \pdv, \bra, \ket
-\RequirePackage{mathrsfs}   % Pour \mathscr
+\RequirePackage{mathrsfs}   % \mathscr
 \RequirePackage{tensor}     % Pour les indices de tenseurs
 \RequirePackage[makeroom]{cancel}
-% \RequirePackage{calligra}   % Pour ton r cursif
-% \RequirePackage{bbm}        % Pour \mathbbm{1}
 
 \let\svlim\lim\def\lim{\svlim\limits}
 
@@ -319,30 +316,11 @@
     \end{titlepage}
 }
 
-
-
-
 \newcommand{\hc}{6,626\times10^{-34}}       
 \newcommand{\hbc}{1,055\times10^{-34}}      
 \newcommand{\cc}{2,998\times10^8}           
 \newcommand{\prmtvtc}{8,854\times10^{-12}}  
 \newcommand{\veps}{8,854 \times 10^{-12} \text{ F/m}}                   
-
-% ---------------------------- Électromagnétisme ----------------------------
-% \RequirePackage{tikz}
-% \newcommand{\rn}{% r cursif normal
-%     \resizebox{!}{1.3ex}{\begin{tikzpicture}[>=round cap]
-%         \clip (0.085em,-0.1ex) rectangle (0.61em,0.875ex);
-%         \draw [line width=.1ex, <->, rounded corners=0.13ex] (0.1em,0.1ex) .. controls (0.24em,0.4ex) .. (0.35em,0.8ex) .. controls (0.29em,0.725ex) .. (0.25em,0.6ex) .. controls (0.7em,0.8ex) and (0.08em,-0.4ex) .. (0.55em,0.25ex);
-%     \end{tikzpicture}}%
-% }
-% \newcommand{\rb}{% r cursif gras
-%     \resizebox{!}{1.3ex}{\begin{tikzpicture}[>=round cap]
-%         \clip (0.085em,-0.1ex) rectangle (0.61em,0.875ex);
-%         \draw [line width=.17ex, <->, rounded corners=0.13ex] (0.1em,0.1ex) .. controls (0.24em,0.4ex) .. (0.35em,0.8ex) .. controls (0.29em,0.725ex) .. (0.25em,0.6ex) .. controls (0.7em,0.8ex) and (0.08em,-0.4ex) .. (0.55em,0.25ex);
-%     \end{tikzpicture}}%
-% }
-% \newcommand{\rv}{\hat{\rb}} 
 
 \newcommand{\chris}[2]{{\Gamma^{#1}}_{#2}}
 \newcommand{\geodesics}[2]{\dv[2]{x^\lambda}{\tau}+\dv{x^{#1}}{\tau}\dv{x^{#2}}{\tau}\chris{\lambda}{#1 #2}}
